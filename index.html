@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bitcoin Mining Tools | Termux & Kali Linux | by kalz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⛏️ BTC Mining Arsenal</h1>
+            <p>tools mining bitcoin untuk Termux (Android) & Kali Linux — database by kalz</p>
+        </div>
+        <div class="search-area">
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="cari tools... (xmrig, cpuminer, lolminer)" autocomplete="off">
+                </div>
+                <div class="category-filter">
+                    <select id="categorySelect">
+                        <option value="all">📂 semua platform</option>
+                        <option value="termux">📱 Termux (Android)</option>
+                        <option value="kali">🐉 Kali Linux</option>
+                    </select>
+                </div>
+            </div>
+            <div class="stats" id="stats">— tools mining ready —</div>
+        </div>
+        <div class="tools-grid" id="toolsGrid">
+            <div class="no-results">memuat database tools mining...</div>
+        </div>
+        
+        <!-- Panduan Lengkap Mining -->
+        <div class="guide-section">
+            <button id="guideToggleBtn" class="guide-toggle">📘 BUKA PANDUAN MINING LENGKAP 📘</button>
+            <div id="guideContent" class="guide-content hidden">
+                <h3>⛏️ Panduan Menjalankan Mining Bitcoin di Termux & Kali Linux (Tuntas)</h3>
+                <p><strong>Peringatan:</strong> Mining Bitcoin dengan CPU/HP tidak akan menghasilkan profit signifikan. Tujuan edukasi & eksperimen. Pastikan legal di negara anda.</p>
+                
+                <h4>📌 Prasyarat Umum</h4>
+                <ul>
+                    <li>Koneksi internet stabil.</li>
+                    <li>Akun pool mining (contoh: <a href="https://supportxmr.com" target="_blank" style="color:#0f0;">SupportXMR</a>, <a href="https://2miners.com" target="_blank" style="color:#0f0;">2Miners</a>).</li>
+                    <li>Wallet Bitcoin (contoh: Electrum, Trust Wallet, atau alamat exchange).</li>
+                </ul>
+                
+                <!-- Bagian Termux -->
+                <h4>📱 1. Mining di Termux (Android)</h4>
+                <p><strong>Langkah 1 - Install Termux</strong><br>
+                Download Termux dari F-Droid atau GitHub (bukan Play Store karena versi lama). Buka lalu beri izin storage: <code>termux-setup-storage</code></p>
+                <p><strong>Langkah 2 - Update & Install Dependencies</strong><br>
+                <code>pkg update && pkg upgrade -y</code><br>
+                <code>pkg install git cmake build-essential libuv openssl -y</code></p>
+                <p><strong>Langkah 3 - Clone & Compile XMRig (CPU miner populer untuk CryptoNight)</strong><br>
+                <code>git clone https://github.com/xmrig/xmrig.git</code><br>
+                <code>cd xmrig</code><br>
+                <code>mkdir build && cd build</code><br>
+                <code>cmake .. -DWITH_HWLOC=OFF -DWITH_CN_GPU=OFF</code><br>
+                <code>make -j$(nproc)</code><br>
+                Perhatian: proses kompilasi bisa lama (30 menit - 2 jam tergantung HP).</p>
+                <p><strong>Langkah 4 - Konfigurasi & Jalankan</strong><br>
+                Buat file config.json: <code>nano config.json</code> atau gunakan contoh:
+                <pre><code>{
+    "api": {"id": null, "worker-id": null},
+    "http": {"enabled": false, "host": "127.0.0.1", "port": 0},
+    "autosave": true,
+    "background": false,
+    "colors": true,
+    "title": true,
+    "randomx": {"init": -1, "mode": "auto", "1gb-pages": false},
+    "cpu": {"enabled": true, "huge-pages": true, "hw-aes": null, "priority": null, "memory-pool": false},
+    "pools": [
+        {
+            "algo": null,
+            "coin": "monero",
+            "url": "pool.supportxmr.com:3333",
+            "user": "WALLET_ADDRESS_ANDA",
+            "pass": "x",
+            "rig-id": null,
+            "nicehash": false,
+            "keepalive": false,
+            "enabled": true,
+            "tls": false,
+            "tls-fingerprint": null
+        }
+    ]
+}</code></pre>
+                Ganti <code>WALLET_ADDRESS_ANDA</code> dengan alamat Monero atau Bitcoin (jika pool BTC) - catatan: XMRig umumnya untuk Monero. Untuk Bitcoin murni butuh ASIC. Untuk edukasi bisa gunakan pool Monero lalu convert ke BTC.</p>
+                <p><strong>Langkah 5 - Jalankan miner:</strong> <code>./xmrig</code> atau <code>./xmrig --config=config.json</code></p>
+                <p><strong>Alternatif lebih mudah (tanpa kompilasi):</strong> Install termux-xmrig dari repo pihak ketiga: <code>pkg install xmrig</code> (tidak selalu tersedia).</p>
+                
+                <h4>🐉 2. Mining di Kali Linux (PC/Laptop)</h4>
+                <p><strong>Langkah 1 - Install dependensi</strong><br>
+                <code>sudo apt update && sudo apt upgrade -y</code><br>
+                <code>sudo apt install git build-essential cmake libuv1-dev libssl-dev libhwloc-dev -y</code></p>
+                <p><strong>Langkah 2 - Clone & Buat XMRig</strong><br>
+                <code>git clone https://github.com/xmrig/xmrig.git</code><br>
+                <code>cd xmrig && mkdir build && cd build</code><br>
+                <code>cmake .. -DWITH_HWLOC=ON</code><br>
+                <code>make -j$(nproc)</code></p>
+                <p><strong>Langkah 3 - Konfigurasi (sama seperti di Termux)</strong><br>
+                Buat config.json di folder build, atur pool dan wallet.</p>
+                <p><strong>Langkah 4 - Jalankan:</strong> <code>./xmrig</code></p>
+                <p><strong>Untuk CPU mining Bitcoin (SHA-256) langsung, gunakan cpuminer:</strong><br>
+                <code>git clone https://github.com/pooler/cpuminer.git</code><br>
+                <code>cd cpuminer</code><br>
+                <code>./autogen.sh && ./configure && make</code><br>
+                Jalankan: <code>./minerd -a sha256d -o stratum+tcp://pool.bitcoin.com:3333 -u WALLET_ADDRESS -p x</code></p>
+                <p><strong>Catatan:</strong> CPU/HP tidak akan pernah profit untuk BTC SHA-256. Gunakan pool yang membayar dalam altcoin atau sekedar testing.</p>
+                
+                <h4>⚠️ Troubleshooting (Kendala & Solusi)</h4>
+                <ul>
+                    <li><strong>Kompilasi gagal di Termux:</strong> Pastikan RAM cukup (minimal 2GB). Gunakan swap: <code>dd if=/dev/zero of=/data/swap bs=1M count=2048 &amp;&amp; chmod 600 /data/swap &amp;&amp; mkswap /data/swap &amp;&amp; swapon /data/swap</code></li>
+                    <li><strong>Error "cannot find libssl"</strong>: install ulang <code>pkg install openssl-dev</code> atau <code>sudo apt install libssl-dev</code></li>
+                    <li><strong>Pool connection refused</strong>: Ganti pool port (3333 untuk non-SSL, 443 untuk SSL) atau coba pool lain.</li>
+                    <li><strong>Performance rendah</strong>: Overclock? Tidak disarankan karena bisa merusak hardware. Untuk edukasi ya.</li>
+                    <li><strong>Termux di Android 11+</strong>: masalah akses proses, gunakan termux dari F-Droid dan izinkan "allow background activity".</li>
+                </ul>
+                
+                <h4>📈 Tips Maksimalisasi</h4>
+                <ul>
+                    <li>Gunakan miner yang sesuai algoritma: XMRig untuk RandomX (Monero), cpuminer untuk SHA-256 (Bitcoin).</li>
+                    <li>Bergabung dengan mining pool yang memiliki biaya rendah (1% atau kurang).</li>
+                    <li>Untuk HP, mining hanya untuk belajar, jangan harap untung karena listrik dan umur baterai.</li>
+                    <li>Gunakan tool monitoring seperti <code>htop</code> untuk melihat penggunaan CPU.</li>
+                </ul>
+                
+                <p><strong>Kesimpulan:</strong> Script di atas jika diikuti dengan teliti akan menjalankan mining di Termux atau Kali Linux. Hasil mining mungkin sangat kecil, tetap gunakan untuk eksperimen teknologi.</p>
+                
+                <button id="closeGuideBtn" class="guide-close">Tutup Panduan</button>
+            </div>
+        </div>
+        
+        <footer>
+            💀 untuk edukasi & testing | mining dengan risiko sendiri | database tools by kalz
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
